@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createUniquePuzzle } from "@/lib/sudoku";
+import { createUniquePuzzle, makeSolution } from "@/lib/sudoku";
 
 type Difficulty = "easy" | "medium" | "hard" | "expert";
 type Notes = Record<number, number[]>;
@@ -54,29 +54,6 @@ const EXPERT_PUZZLE =
   "100007090030020008009600500005300900010080002600004000300000010040000007007000300"
     .split("")
     .map(Number);
-
-const shuffle = <T,>(items: T[]) => {
-  const copy = [...items];
-  for (let index = copy.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [copy[index], copy[swap]] = [copy[swap], copy[index]];
-  }
-  return copy;
-};
-
-function makeSolution() {
-  const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  const rows = shuffle([0, 1, 2]).flatMap((group) =>
-    shuffle([0, 1, 2]).map((row) => group * 3 + row),
-  );
-  const columns = shuffle([0, 1, 2]).flatMap((group) =>
-    shuffle([0, 1, 2]).map((column) => group * 3 + column),
-  );
-
-  return rows.flatMap((row) =>
-    columns.map((column) => digits[(row * 3 + Math.floor(row / 3) + column) % 9]),
-  );
-}
 
 function makePuzzle(difficulty: Difficulty) {
   const solution = makeSolution();
